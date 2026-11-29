@@ -3,9 +3,14 @@ from modelscope import HubApi
 from huggingface_hub import HfApi
 
 
-def upl2ds(mstk: str, hftk: str, repo="Genius-Society/hoyoTTS"):
+def upl2ds(
+    mstk: str,
+    hftk: str,
+    repo="Genius-Society/hoyoTTS",
+    ms_files=["hoyoTTS.py", "README.md", ".gitattributes"],
+):
     ms_api = HubApi(token=mstk)
-    for file in ["hoyoTTS.py", "quickstart.md", "README.md", ".gitattributes"]:
+    for file in ms_files:
         ms_api.upload_file(
             path_or_fileobj=f"./{file}",
             path_in_repo=file,
