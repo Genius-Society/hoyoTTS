@@ -13,6 +13,7 @@ tags:
   - Genshin Impact
   - star rail
   - Honkai
+viewer: false
 ---
 
 # 简介
@@ -35,7 +36,20 @@ pip install py7zr modelscope[framework]
 |  韩   | `Genshin_kr` | `StarRail_kr` |
 
 ## 使用
-:modelscope-code[]{type="sdk"}
+```python
+from modelscope.msdatasets import MsDataset
+
+ds = MsDataset.load(
+    "Genius-Society/hoyoTTS",
+    subset_name="黑塔",  # 角色中文名
+    split="StarRail_zh",  # 语言选项需与角色所在游戏匹配
+    cache_dir="./__pycache__",  # 数据集缓存位置
+    trust_remote_code=True,
+)
+
+for i in ds:
+    print(i)
+```
 
 ## 维护
 :modelscope-code[]{type="git"}

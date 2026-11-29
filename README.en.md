@@ -33,13 +33,14 @@ ds = load_dataset(
     cache_dir="./__pycache__",  # The cache location of the dataset
     trust_remote_code=True,
 )
+
 for item in ds:
     print(item)
 ```
 
 ## Maintenance
 ```bash
-git clone git@hf.co:datasets/Genius-Society/hoyoTTS
+git clone -b main git@hf.co:datasets/Genius-Society/hoyoTTS
 cd hoyoTTS
 ```
 
