@@ -1,6 +1,18 @@
 ---
 license: cc-by-nc-nd-4.0
 viewer: false
+task_categories:
+- text-to-speech
+language:
+- zh
+- en
+- ja
+- ko
+tags:
+- mihoyo
+- genshin
+- starrail
+pretty_name: Genshin Impact & Honkai Star Rail Game Character Voice Dataset
 ---
 
 # Genshin Impact & Honkai Star Rail Game Character Voice Dataset
