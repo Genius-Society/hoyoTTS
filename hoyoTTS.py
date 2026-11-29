@@ -32,8 +32,8 @@ class hoyoTTS(datasets.GeneratorBasedBuilder):
         )
 
     def _get_txt(self, audio_path: str):
-        txt_path = audio_path.replace(".wav", ".lab")
-        with open(txt_path, "r", encoding="utf-8") as file:
+        root, _ = os.path.splitext(audio_path)
+        with open(f"{root}.lab", "r", encoding="utf-8") as file:
             content = file.read()
 
         return content.strip()
@@ -86,7 +86,7 @@ class hoyoTTS(datasets.GeneratorBasedBuilder):
                 split_name = f"{game}_{lang}"
                 data_files = self._download_and_extract(dl_manager, url)
                 for fpath in dl_manager.iter_files([data_files]):
-                    if os.path.basename(fpath).endswith(".wav"):
+                    if fpath.endswith(".wav") or fpath.endswith(".flac"):
                         files.append({"audio": fpath, "text": self._get_txt(fpath)})
 
                 random.shuffle(files)
