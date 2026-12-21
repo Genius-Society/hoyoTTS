@@ -18,80 +18,44 @@ jobs:
     if: github.event_name == 'push'
     runs-on: ubuntu-latest
     steps:
-      # Step 1: 检出当前仓库代码
+      # Step 1: 检出当前仓库代码（ModelScope 同步 action 依赖此步骤）
       - name: Checkout repository
         uses: actions/checkout@v5
-      # Step 2: 配置 Git
-      - name: Configure Git
-        run: |
-          git config --global user.name "${{ secrets.GIT_NAME }}"
-          git config --global user.email "${{ secrets.GIT_EMAIL }}"
-      # Step 3: 同步至 HuggingFace
+
+      # Step 2: 同步至 HuggingFace Space
+      # 默认忽略并保护 README.md / LICENSE / requirements.txt / .git*，镜像同步其余文件
       - name: Sync Files to HuggingFace
-        env:
-          HF_TOKEN: ${{ secrets.HF_TOKEN }}
-        run: |
-          git clone https://oauth2:$HF_TOKEN@huggingface.co/spaces/Genius-Society/hoyoTTS ../hf_repo
-          rm -rf ./.git* ./LICENSE
-          cp -rf ../hf_repo/README.md ../hf_repo/requirements.txt ../hf_repo/.git ./
-          if [ -n "$(git status --porcelain)" ]; then
-            echo "Files are different, committing changes..."
-            git add .
-            git commit -m "Auto sync at $(date '+%Y-%m-%d %H:%M:%S')"
-            git push
-          else
-            echo "Files are the same, no changes."
-          fi
-      # Step 4: 同步至 ModelScope
+        uses: worm-holes/sync-to-hf-space-action@main
+        with:
+          hf_token: ${{ secrets.HF_TOKEN }}
+          space_id: Genius-Society/hoyoTTS
+          commit_message: Auto sync at ${{ github.event.head_commit.timestamp }}
+
+      # Step 3: 同步至 ModelScope Studio（同步完成后自动深度重启，替代原 restart.py 流程）
       - name: Sync Files to ModelScope
-        env:
-          MS_TOKEN: ${{ secrets.MS_TOKEN }}
-          GIT_TOKEN: ${{ secrets.GIT_TOKEN }}
-          BASE_URL: ${{ secrets.BASE_URL }}
-        run: |
-          git clone https://oauth2:$MS_TOKEN@www.modelscope.cn/studios/Genius-Society/hoyoTTS.git ../ms_repo
-          rm -rf ./.git ./README.md
-          cp -rf ../ms_repo/requirements.txt ../ms_repo/.git ./
-          if [ -n "$(git status --porcelain)" ]; then
-            echo "Files are different, committing changes..."
-            git add .
-            git commit -m "Auto sync at $(date '+%Y-%m-%d %H:%M:%S')"
-            git push
-            wget --header="Authorization: token $GIT_TOKEN" $BASE_URL/restart.py
-            pip install modelscope
-            python ./restart.py --token $MS_TOKEN
-          else
-            echo "Files are the same, no changes."
-          fi
+        uses: worm-holes/sync-to-ms-studio-action@main
+        with:
+          token: ${{ secrets.MS_TOKEN }}
+          studio: Genius-Society/hoyoTTS
+          exclude: "README.md,requirements.txt"
+          sync-remote: "true"
+          restart: "true"
+          commit-message: Auto sync at ${{ github.event.head_commit.timestamp }}
 
   job-on-schedule:
     if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     steps:
-      # Step 1: 检出当前仓库代码
-      - name: Checkout repository
-        uses: actions/checkout@v5
-      # Step 2: 配置 Git
-      - name: Configure Git
-        run: |
-          git config --global user.name "${{ secrets.GIT_NAME }}"
-          git config --global user.email "${{ secrets.GIT_EMAIL }}"
-      # Step 3: 更新 HuggingFace SDK
+      # Step 1: 更新 HuggingFace Space SDK（替代原 update.py 流程）
       - name: Check HuggingFace SDK Update
-        env:
-          HF_TOKEN: ${{ secrets.HF_TOKEN }}
-          GIT_TOKEN: ${{ secrets.GIT_TOKEN }}
-          BASE_URL: ${{ secrets.BASE_URL }}
-        run: |
-          wget --header="Authorization: token $GIT_TOKEN" -P ../ $BASE_URL/update.py
-          pip install huggingface_hub
-          python ../update.py --token $HF_TOKEN
-          last_commit_ts=$(git log -1 --format=%ct 2>/dev/null)
-          now_ts=$(date +%s)
-          diff_days=$(((now_ts - last_commit_ts) / 86400))
-          if [ $diff_days -gt 58 ]; then
-            git commit --allow-empty -m "chore: keep repo active [skip ci]"
-            git push origin HEAD:main
-          else
-            echo "Files are the same, no changes."
-          fi
+        uses: worm-holes/upd-hf-space-sdk-action@main
+        with:
+          token: ${{ secrets.HF_TOKEN }}
+          repo: Genius-Society/hoyoTTS
+
+      # Step 2: 保持仓库活跃（超过 58 天无提交时推送空提交，替代原 shell 逻辑）
+      - name: Keep Repository Active
+        uses: worm-holes/keep-gh-ci-active-action@main
+        with:
+          days: "58"
+          branch: main
