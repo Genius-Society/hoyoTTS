@@ -14,17 +14,18 @@ permissions:
   contents: write
 
 jobs:
-  job-on-push:
-    if: github.event_name == 'push'
+  auto-sync:
     runs-on: ubuntu-latest
     steps:
-      # Step 1: 检出当前仓库代码（ModelScope 同步 action 依赖此步骤）
+      # Step 1: 检出当前仓库代码（仅 push 时 ModelScope 同步依赖此步骤）
       - name: Checkout repository
+        if: github.event_name == 'push'
         uses: actions/checkout@v5
 
       # Step 2: 同步至 HuggingFace Space
       # 默认忽略并保护 README.md / LICENSE / requirements.txt / .git*，镜像同步其余文件
       - name: Sync Files to HuggingFace
+        if: false # github.event_name == 'push'
         uses: worm-holes/sync-to-hf-space-action@main
         with:
           hf_token: ${{ secrets.HF_TOKEN }}
@@ -33,6 +34,7 @@ jobs:
 
       # Step 3: 同步至 ModelScope Studio（同步完成后自动深度重启，替代原 restart.py 流程）
       - name: Sync Files to ModelScope
+        if: github.event_name == 'push'
         uses: worm-holes/sync-to-ms-studio-action@main
         with:
           token: ${{ secrets.MS_TOKEN }}
@@ -42,19 +44,17 @@ jobs:
           restart: "true"
           commit-message: Auto sync at ${{ github.event.head_commit.timestamp }}
 
-  job-on-schedule:
-    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
-    runs-on: ubuntu-latest
-    steps:
-      # Step 1: 更新 HuggingFace Space SDK（替代原 update.py 流程）
+      # Step 4: 更新 HuggingFace Space SDK（替代原 update.py 流程）
       - name: Check HuggingFace SDK Update
+        if: false # github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
         uses: worm-holes/upd-hf-space-sdk-action@main
         with:
           token: ${{ secrets.HF_TOKEN }}
           repo: Genius-Society/hoyoTTS
 
-      # Step 2: 保持仓库活跃（超过 58 天无提交时推送空提交，替代原 shell 逻辑）
+      # Step 5: 保持仓库活跃（超过 58 天无提交时推送空提交，替代原 shell 逻辑）
       - name: Keep Repository Active
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
         uses: worm-holes/keep-gh-ci-active-action@main
         with:
           days: "58"
