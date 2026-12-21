@@ -54,7 +54,7 @@ jobs:
 
       # Step 5: 保持仓库活跃（超过 58 天无提交时推送空提交，替代原 shell 逻辑）
       - name: Keep Repository Active
-        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+        if: false # github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
         uses: worm-holes/keep-gh-ci-active-action@main
         with:
           days: "58"
