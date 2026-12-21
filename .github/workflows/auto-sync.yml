@@ -39,7 +39,6 @@ jobs:
         with:
           token: ${{ secrets.MS_TOKEN }}
           studio: Genius-Society/hoyoTTS
-          exclude: "README.md,requirements.txt"
           sync-remote: "true"
           restart: "true"
           commit-message: Auto sync at ${{ github.event.head_commit.timestamp }}
