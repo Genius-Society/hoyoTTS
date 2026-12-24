@@ -11,18 +11,26 @@ permissions:
   contents: read
 
 jobs:
-  job-on-push:
-    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+  sync:
     runs-on: ubuntu-latest
     steps:
-      # Step 1: 检出当前仓库代码
       - name: Checkout repository
         uses: actions/checkout@v5
-      # Step 2: 同步至 HuggingFace
-      - name: Sync Files to ModelScope & HuggingFace
-        env:
-          MS_TOKEN: ${{ secrets.MS_TOKEN }}
-          HF_TOKEN: ${{ secrets.HF_TOKEN }}
-        run: |
-          pip install modelscope huggingface_hub
-          python ./.github/upload.py --mstk $MS_TOKEN --hftk $HF_TOKEN
+        with:
+          ref: data
+
+      - name: Sync to Hugging Face
+        if: ${{ github.event_name == 'push' }}
+        uses: worm-holes/sync-to-hf-action@main
+        with:
+          hf_token: ${{ secrets.HF_TOKEN }}
+          repo_id: Genius-Society/hoyoTTS
+          repo_type: dataset
+
+      - name: Sync to ModelScope
+        if: ${{ github.event_name == 'push' }}
+        uses: worm-holes/sync-to-ms-action@main
+        with:
+          token: ${{ secrets.MS_TOKEN }}
+          repo: Genius-Society/hoyoTTS
+          repo_type: dataset
