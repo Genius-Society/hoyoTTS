@@ -25,7 +25,7 @@ jobs:
       # Step 2: 同步至 ModelScope Studio（同步完成后自动深度重启）
       - name: Sync Files to ModelScope
         if: github.event_name == 'push'
-        uses: worm-holes/sync-to-ms-studio-action@main
+        uses: worm-holes/sync-to-ms-action@main
         with:
           token: ${{ secrets.MS_TOKEN }}
           studio: Genius-Society/hoyoTTS
