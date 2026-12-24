@@ -26,6 +26,7 @@ jobs:
           hf_token: ${{ secrets.HF_TOKEN }}
           repo_id: Genius-Society/hoyoTTS
           repo_type: dataset
+          exclude: "README*md,LICENSE,requirements.txt,.git*"
 
       - name: Sync to ModelScope
         if: ${{ github.event_name == 'push' }}
@@ -34,3 +35,4 @@ jobs:
           token: ${{ secrets.MS_TOKEN }}
           repo: Genius-Society/hoyoTTS
           repo_type: dataset
+          exclude: "README.en.md,LICENSE,requirements.txt,.git*"
