@@ -23,7 +23,7 @@ jobs:
         if: ${{ github.event_name == 'push' }}
         uses: worm-holes/sync-to-hf-action@main
         with:
-          hf_token: ${{ secrets.HF_TOKEN }}
+          token: ${{ secrets.HF_TOKEN }}
           repo_id: Genius-Society/hoyoTTS
           repo_type: dataset
           exclude: "README*md,LICENSE,requirements.txt,.git*"
