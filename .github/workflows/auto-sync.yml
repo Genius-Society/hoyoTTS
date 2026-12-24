@@ -19,7 +19,6 @@ jobs:
     steps:
       # Step 1: 检出当前仓库代码（仅 push 时 ModelScope 同步依赖此步骤）
       - name: Checkout repository
-        if: github.event_name == 'push'
         uses: actions/checkout@v5
 
       # Step 2: 同步至 ModelScope Studio（同步完成后自动深度重启）
@@ -28,12 +27,12 @@ jobs:
         uses: worm-holes/sync-to-ms-action@main
         with:
           token: ${{ secrets.MS_TOKEN }}
-          studio: Genius-Society/hoyoTTS
+          repo: Genius-Society/hoyoTTS
           sync_remote: "true"
           restart: "true"
-          commit_message: Auto sync at ${{ github.event.head_commit.timestamp }}
+          commit_msg: Auto sync at ${{ github.event.head_commit.timestamp }}
 
-      # Step 3: 更新 ModelScope Space SDK
+      # Step 3: 更新 ModelScope Studio SDK
       - name: Check ModelScope SDK Update
         uses: worm-holes/upd-ms-studio-sdk-action@main
         with:
