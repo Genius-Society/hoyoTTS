@@ -29,21 +29,18 @@ jobs:
         with:
           token: ${{ secrets.MS_TOKEN }}
           studio: Genius-Society/hoyoTTS
-          sync-remote: "true"
+          sync_remote: "true"
           restart: "true"
-          commit-message: Auto sync at ${{ github.event.head_commit.timestamp }}
+          commit_message: Auto sync at ${{ github.event.head_commit.timestamp }}
 
       # Step 3: 更新 ModelScope Space SDK
       - name: Check ModelScope SDK Update
         uses: worm-holes/upd-ms-studio-sdk-action@main
         with:
-          ms-token: ${{ secrets.MS_TOKEN }}
-          studio-id: Genius-Society/hoyoTTS
+          token: ${{ secrets.MS_TOKEN }}
+          studio_id: Genius-Society/hoyoTTS
 
       # Step 4: 保持仓库活跃（超过 58 天无提交时推送空提交）
       - name: Keep Repository Active
         if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
         uses: worm-holes/keep-gh-ci-active-action@main
-        with:
-          days: "58"
-          branch: main
